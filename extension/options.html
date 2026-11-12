@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Archive Publisher — Settings</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f1ea;color:#253129;font:14px/1.5 system-ui,-apple-system,sans-serif}.wrap{max-width:620px;margin:48px auto;padding:0 22px}.card{background:#fffefa;border:1px solid #e5e1d7;border-radius:18px;padding:28px;box-shadow:0 12px 36px rgba(32,39,30,.06)}.mark{font-family:Georgia,serif;font-size:30px;width:48px;height:48px;border:1px solid #cbd2c7;border-radius:50%;display:grid;place-items:center;margin-bottom:18px}.eyebrow{font-size:10px;letter-spacing:.17em;color:#788277;font-weight:700}.card h1{font:36px/1.1 Georgia,serif;margin:8px 0 10px}.card p{color:#687268;margin:0 0 22px}label{display:block;font-size:12px;font-weight:700;margin:17px 0 7px}input{width:100%;border:1px solid #d9ded6;border-radius:9px;padding:12px;background:#fff;font:14px system-ui;color:#243127}input:focus{outline:2px solid #b7c8b6;border-color:#8ea68f}button{margin-top:22px;background:#25372b;color:white;border:0;border-radius:999px;padding:12px 18px;font-weight:650;cursor:pointer}button:hover{background:#344b3a}.hint{font-size:12px!important;margin:18px 0 0!important}.status{margin-top:14px;color:#3b7545;font-size:13px}.danger{color:#a13b32}
+  </style>
+</head>
+<body>
+  <main class="wrap"><section class="card"><div class="mark">A.</div><div class="eyebrow">THE INTELLECTUAL ARCHIVE</div><h1>Connect your reading room.</h1><p>Enter your local development URL now, or your deployed archive URL later, together with the matching private publishing token.</p>
+    <form id="settings-form">
+      <label for="siteUrl">Archive website URL</label><input id="siteUrl" type="url" placeholder="http://localhost:3000" required />
+      <label for="token">Publishing token</label><input id="token" type="password" placeholder="local-development-archive-token-123456" required autocomplete="off" />
+      <button type="submit">Save connection</button><div id="status" class="status"></div>
+    </form>
+    <p class="hint">For local testing use http://localhost:3000 and local-development-archive-token-123456. Your token is stored in Chrome local extension storage and sent only to the archive URL above. Do not share it with anyone. You can update these settings at any time from chrome://extensions.</p>
+  </section></main>
+  <script src="options.js"></script>
+</body>
+</html>
