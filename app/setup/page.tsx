@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { AppShell } from '@/components/AppShell';
-import { CheckCircle2, ExternalLink, KeyRound, Database, Github, Globe2 } from 'lucide-react';
+import { CheckCircle2, ExternalLink, KeyRound, Database, GitBranch, Globe2 } from 'lucide-react';
 
 const envText = `NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY\nSUPABASE_SECRET_KEY=YOUR_SUPABASE_SECRET_KEY\nPUBLISH_TOKEN=YOUR_LONG_RANDOM_SECRET\nARCHIVE_OWNER_ID=YOUR_AUTH_USER_UUID`;
 
