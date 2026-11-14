@@ -18,7 +18,29 @@ export default function SettingsPage() {
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 500);
   };
-  const prompt = `When you write an article for my personal reading archive, use this structure in your response:\n\n# Clear, compelling article title\n*One-sentence subtitle that captures the central question.*\n\n**Category:** A broad subject\n**Topics:** 3–6 comma-separated topics\n\nWrite the complete, intellectually rich article with descriptive H2 headings, concrete examples, explanations, counterarguments and cited sources. Keep the article itself separate from the sections below.\n\n## 10-point summary\nProvide exactly 10 numbered points. Each should have a short bold takeaway followed by a useful explanation.\n\n## Further reading: Books\nRecommend 3–5 real books with author names and a one-sentence reason to read each.\n\n## Further reading: Articles\nRecommend 3–5 real external articles with publisher/author and direct URLs where possible.\n\n## References\nList the sources actually used. Do not invent citations or URLs.`;
+  const prompt = `Write a polished, intellectually ambitious long-form article for my personal Intellectual Archive. It should read like a chapter from an excellent popular non-fiction book: explanatory, information-dense, accessible, rich in memorable examples, and carefully sourced. Avoid filler, generic motivational language, and disconnected fact lists.
+
+REQUIRED HEADER — follow exactly:
+# Article title without bold markers
+*One-sentence subtitle describing the central question or argument.*
+**Category:** Choose one: Evolution & Life; Civilisation & History; Geopolitics & Power; Human Nature; Economics; Technology & Future; Science & Cosmos; Geography & Earth; Religion & Belief; Language & Culture; Ideas & Philosophy.
+**Topics:** Three to six concise comma-separated topics.
+
+IMPORTANT: The title must be a single H1 and must NOT be wrapped in ** or __. Do not add a Title: label, quotation marks, decorative banner, image URL, logo, or commentary outside the article. Use descriptive H2 headings. The Archive extension selects a high-resolution response image when available; the website provides a designed fallback when not.
+
+Write a coherent 2,000–3,500-word essay when the subject warrants it. Explain causal mechanisms, use concrete historical/scientific/economic examples, present meaningful counterarguments and uncertainty, and cite credible sources. Never invent quotations, statistics, references or URLs.
+
+## 10-point summary
+Provide exactly ten numbered points, each with a bold concise takeaway and explanation.
+
+## Further reading: Books
+Recommend 3–5 real books with authors and a concise reason to read each.
+
+## Further reading: Articles
+Recommend 3–5 real long-form articles with publisher/author and direct URLs only when verified.
+
+## References
+List the sources actually used, distinct from further-reading recommendations. Before responding, check that the title is clean, category and topics are present, headings use H2, and no source details are fabricated.`;
   return <AppShell title="Settings & publishing" eyebrow="YOUR ARCHIVE">
     <div className="settings-intro"><p>Manage your reading room and connect ChatGPT to your archive. The setup is designed to use your existing ChatGPT account—not paid AI API calls.</p></div>
     <div className="settings-grid">

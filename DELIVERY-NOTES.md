@@ -42,3 +42,13 @@
 - Queue order is stored in `articles.queue_order` for Supabase and browser local storage for demo mode.
 - Added `supabase/migrations/20261113_reading_queue.sql` for existing databases.
 - Added `scripts/import-backup.mjs` and `npm run import:backup` for one-time migration of a Settings JSON backup into Supabase.
+
+## 2026-11-14 dashboard and publishing-quality upgrade
+
+- Replaced the home page with the approved navy-sidebar / warm editorial dashboard composition.
+- Added a shared image-cover component with category-specific fallbacks and low-resolution image rejection.
+- Improved publishing title cleanup and automatic category inference.
+- Updated the Chrome extension to transmit a separate landscape cover-image candidate.
+- Added the existing-article metadata cleanup migration at `supabase/migrations/20261114_article_metadata_cleanup.sql`.
+- Updated the reusable article prompt and the Settings page prompt copy.
+- See `UPGRADE-GUIDE.md` for exact GitHub, Vercel, Supabase and Chrome extension update steps.

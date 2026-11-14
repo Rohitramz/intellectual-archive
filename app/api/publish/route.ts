@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
-import { parseArticleMarkdown } from '@/lib/parse-article';
+import { inferArticleCategory, parseArticleMarkdown } from '@/lib/parse-article';
 import { readLocalArchive, writeLocalArchive } from '@/lib/local-archive-store';
 import type { Article, Resource } from '@/lib/types';
 
@@ -33,7 +33,7 @@ function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
-async function publishToLocalArchive(body: Record<string, unknown>, contentHash: string, parsed: ReturnType<typeof parseArticleMarkdown>, category: string, topics: string[]) {
+async function publishToLocalArchive(body: Record<string, unknown>, contentHash: string, parsed: ReturnType<typeof parseArticleMarkdown>, category: string, topics: string[], coverImage: string | null) {
   const archive = await readLocalArchive();
   const duplicate = archive.articles.find((article) => article.content_hash === contentHash);
   if (duplicate) {
@@ -46,7 +46,7 @@ async function publishToLocalArchive(body: Record<string, unknown>, contentHash:
   const article: Article = {
     id: randomUUID(), slug, title: parsed.title, subtitle: parsed.subtitle, content: parsed.content,
     category, topics, reading_minutes: parsed.reading_minutes, summary: parsed.summary,
-    resources: parsed.resources, references: parsed.references, cover_image: parsed.cover_image,
+    resources: parsed.resources, references: parsed.references, cover_image: coverImage,
     is_favorite: false, created_at: now, updated_at: now, progress: 0,
     reading_status: 'unread', content_hash: contentHash,
     source_url: typeof body.source_url === 'string' ? body.source_url.slice(0, 2000) : null,
@@ -87,15 +87,17 @@ export async function POST(request: NextRequest) {
     if (raw.length > 250_000) return NextResponse.json({ error: 'This response is too large. The current limit is 250,000 characters.' }, { status: 413 });
 
     const parsed = parseArticleMarkdown(raw);
-    const category = extractMeta(raw, 'Category') || 'Uncategorised';
+    const category = inferArticleCategory(parsed.title, parsed.subtitle ?? '', parsed.content, extractMeta(raw, 'Category'));
     const topicText = extractMeta(raw, 'Topics');
-    const topics = topicText ? topicText.split(/[,;|]/).map((topic) => topic.trim()).filter(Boolean).slice(0, 12) : [];
+    const topics = topicText ? topicText.split(/[,;|]/).map((topic) => topic.trim()).filter(Boolean).slice(0, 12) : [category];
+    const suppliedCover = typeof body.cover_image === 'string' ? body.cover_image.trim() : '';
+    const coverImage = /^https:\/\//i.test(suppliedCover) && !/\.(svg)(?:[?#]|$)/i.test(suppliedCover) ? suppliedCover.slice(0, 4000) : null;
     const contentHash = createHash('sha256').update(raw).digest('hex');
 
     // Local-only file storage lets you test the complete ChatGPT → website flow
     // before creating Supabase/Vercel accounts. Production always requires Supabase.
     if (isLocalDemo) {
-      return await publishToLocalArchive(body, contentHash, parsed, category, topics);
+      return await publishToLocalArchive(body, contentHash, parsed, category, topics, coverImage);
     }
 
     if (!supabaseServiceKey || !supabaseUrl || !ownerId || !isUuid(ownerId)) {
@@ -114,7 +116,7 @@ export async function POST(request: NextRequest) {
     const { data: saved, error } = await supabase.from('articles').insert({
       user_id: ownerId, slug, title: parsed.title, subtitle: parsed.subtitle, content: parsed.content,
       category, topics, reading_minutes: parsed.reading_minutes, summary: parsed.summary,
-      resources: parsed.resources, source_references: parsed.references, cover_image: parsed.cover_image ?? null,
+      resources: parsed.resources, source_references: parsed.references, cover_image: coverImage,
       is_favorite: false, content_hash: contentHash,
       source_url: typeof body.source_url === 'string' ? body.source_url.slice(0, 2000) : null,
       source: 'chatgpt-extension',

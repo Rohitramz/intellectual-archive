@@ -94,6 +94,15 @@
     return markdown;
   }
 
+  function findCoverImage(message) {
+    const root = findContentRoot(message);
+    const candidates = Array.from(root.querySelectorAll('img'))
+      .map((img) => ({ img, src: img.currentSrc || img.src || '', width: img.naturalWidth || 0, height: img.naturalHeight || 0, alt: (img.alt || '').toLowerCase() }))
+      .filter((item) => /^https:\/\//i.test(item.src) && item.width >= 640 && item.height >= 280 && item.width / item.height >= 1.15 && item.width / item.height <= 2.4 && !/avatar|icon|logo|emoji|button|profile/.test(item.alt) && !/\.(svg|gif)(?:[?#]|$)/i.test(item.src))
+      .sort((a, b) => (b.width * b.height) - (a.width * a.height));
+    return candidates[0]?.src || '';
+  }
+
   function isGenerating() {
     return Boolean(document.querySelector([
       'button[data-testid*="stop"]', 'button[aria-label*="Stop generating"]',
@@ -170,7 +179,7 @@
       const articleText = cleanMessageText(message);
       if (articleText.length < 250) { status.textContent = 'Response is too short to publish.'; status.className = 'status error'; return; }
       button.disabled = true; button.lastElementChild.textContent = 'Publishing…'; status.textContent = '';
-      chrome.runtime.sendMessage({ type: 'ARCHIVE_PUBLISH', text: articleText, sourceUrl: location.href }, response => {
+      chrome.runtime.sendMessage({ type: 'ARCHIVE_PUBLISH', text: articleText, sourceUrl: location.href, coverImage: findCoverImage(message) }, response => {
         if (chrome.runtime.lastError) {
           status.textContent = chrome.runtime.lastError.message; status.className = 'status error';
           button.disabled = false; button.lastElementChild.textContent = 'Try again'; return;

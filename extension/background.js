@@ -7,7 +7,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const response = await fetch(`${cleanUrl}/api/publish`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ text: message.text, source_url: message.sourceUrl, source: 'chatgpt-extension' })
+      body: JSON.stringify({ text: message.text, source_url: message.sourceUrl, cover_image: message.coverImage || null, source: 'chatgpt-extension' })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `Publishing failed (${response.status}).`);

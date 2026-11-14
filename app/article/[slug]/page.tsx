@@ -6,7 +6,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronDown, ChevronUp, Clock3, Heart, Highlighter, List, ListMinus, ListPlus, Moon, Share2, Sun, Trash2, Type } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { MarkdownArticle } from '@/components/MarkdownArticle';
+import { cleanDisplayText } from '@/lib/format';
 import { ArticleCard } from '@/components/ArticleCard';
+import { ArticleCover } from '@/components/ArticleCover';
+import { displayCategory } from '@/lib/format';
 import { useArchive } from '@/components/AppProvider';
 
 export default function ArticlePage() {
@@ -58,7 +61,7 @@ export default function ArticlePage() {
   const downloadMarkdown = () => {
     const summary = article.summary.map((p, i) => `${i + 1}. **${p.title}** — ${p.explanation}`).join('\n');
     const refs = article.references.map((r) => `- ${r.title}${r.url ? ` — ${r.url}` : ''}`).join('\n');
-    const markdown = `# ${article.title}\n\n${article.subtitle ?? ''}\n\n${article.content}\n\n## 10-point summary\n\n${summary}\n\n## References\n\n${refs}`;
+    const markdown = `# ${cleanDisplayText(article.title)}\n\n${cleanDisplayText(article.subtitle)}\n\n${article.content}\n\n## 10-point summary\n\n${summary}\n\n## References\n\n${refs}`;
     const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `${article.slug}.md`; anchor.click(); URL.revokeObjectURL(url);
   };
@@ -67,8 +70,8 @@ export default function ArticlePage() {
     <div className="reader-topline"><Link href="/library" className="back-link"><ArrowLeft size={15}/> Back to library</Link><div className="reader-actions"><button className="reader-tool-button" title={`Reading theme: ${readerTheme}`} onClick={() => setReaderTheme((theme) => theme === 'paper' ? 'warm' : theme === 'warm' ? 'night' : 'paper')}>{readerTheme === 'night' ? <Moon size={15}/> : readerTheme === 'warm' ? <Sun size={15}/> : <Type size={15}/>}<span>{readerTheme === 'paper' ? 'Paper' : readerTheme === 'warm' ? 'Warm' : 'Night'}</span></button><button className="reader-tool-button" title="Decrease text size" onClick={() => setFontScale((value) => Math.max(15, value - 1))}>A−</button><button className="reader-tool-button" title="Increase text size" onClick={() => setFontScale((value) => Math.min(22, value + 1))}>A+</button><button className="icon-button" title="Download article as Markdown" onClick={downloadMarkdown}><ArrowDownToLine size={16}/></button><button className={`icon-button ${article.is_favorite ? 'is-favorite' : ''}`} onClick={() => void toggleFavorite(article.id)} title="Favourite"><Heart size={17} fill={article.is_favorite ? 'currentColor' : 'none'}/></button><button className="icon-button" onMouseDown={(e) => e.preventDefault()} onClick={handleHighlight} title="Highlight selected text"><Highlighter size={17}/></button><button className="icon-button" onClick={() => void (article.queue_order != null ? removeFromQueue(article.id) : addToQueue(article.id))} title={article.queue_order != null ? "Remove from reading queue" : "Add to reading queue"}>{article.queue_order != null ? <ListMinus size={16}/> : <ListPlus size={16}/>}</button><button className="icon-button" onClick={async () => { await navigator.clipboard.writeText(window.location.href); setShareCopied(true); window.setTimeout(() => setShareCopied(false), 1800); }} title="Copy article link">{shareCopied ? <Check size={17}/> : <Share2 size={17}/>}</button><button className="icon-button" title="Move article to Trash" onClick={async () => { if (window.confirm(`Move “${article.title}” to Trash? You can restore it later.`)) { await deleteArticle(article.id); router.push('/library'); } }}><Trash2 size={16}/></button></div></div>
     <div className={`reader-layout ${readerTheme}`}>
       <article className="reader-main">
-        <header className="reader-header"><div className="eyebrow">{article.category.toUpperCase()} {article.topics.length ? ` / ${article.topics.slice(0, 2).join(' / ').toUpperCase()}` : ''}</div><h1>{article.title}</h1>{article.subtitle && <p className="reader-deck">{article.subtitle}</p>}<div className="reader-byline"><span>THE ARCHIVE</span><i/> <span>{new Date(article.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span><i/><span><Clock3 size={13}/>{article.reading_minutes} MIN READ</span></div></header>
-        {article.cover_image && <div className="reader-cover" style={{ backgroundImage: `url("${article.cover_image}")` }} />}
+        <header className="reader-header"><div className="eyebrow">{displayCategory(article.category, article.title, article.subtitle ?? '').toUpperCase()} {article.topics.length ? ` / ${article.topics.slice(0, 2).join(' / ').toUpperCase()}` : ''}</div><h1>{cleanDisplayText(article.title)}</h1>{article.subtitle && <p className="reader-deck">{cleanDisplayText(article.subtitle)}</p>}<div className="reader-byline"><span>THE ARCHIVE</span><i/> <span>{new Date(article.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span><i/><span><Clock3 size={13}/>{article.reading_minutes} MIN READ</span></div></header>
+        {article.cover_image && <div className="reader-cover"><ArticleCover article={article} variant="hero" /></div>}
         <div className="reader-progress-line"><span style={{ width: `${article.progress ?? 0}%` }}/></div>
         <div ref={contentRef} className="reader-content" style={{ ['--reader-font' as any]: `${fontScale}px` }}><MarkdownArticle content={article.content}/></div>
         <div className="reader-end"><span>END OF ESSAY</span><div/><span>RETURN TO THE WORLD WITH A NEW QUESTION</span></div>

@@ -6,10 +6,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Compass, Library, ListOrdered, LogOut, Menu, Search, Settings2, Sparkles, Tags, Trash2, X } from 'lucide-react';
 import { useArchive } from './AppProvider';
 import { AuthGate } from './AuthGate';
+import { cleanDisplayText } from '@/lib/format';
 
 const navItems = [
-  { href: '/', label: 'Discover', icon: Compass },
-  { href: '/library', label: 'My library', icon: Library },
+  { href: '/', label: 'Home', icon: Compass },
+  { href: '/library', label: 'Essays', icon: Library },
   { href: '/reading-list', label: 'Reading list', icon: Bookmark },
   { href: '/queue', label: 'Queue', icon: ListOrdered },
   { href: '/topics', label: 'Topics', icon: Tags },
@@ -75,7 +76,7 @@ export function AppShell({ children, title, eyebrow }: { children: React.ReactNo
             <Link href="/settings" className="topbar-avatar" title="Settings">{authMode === 'demo' ? 'D' : (email?.[0] ?? 'R').toUpperCase()}</Link>
           </div>
         </header>
-        {searchOpen && <div className="search-overlay"><div className="search-panel"><div className="search-input-wrap"><Search size={19}/><input ref={searchInputRef} autoFocus placeholder="Search articles, books, topics and ideas..." value={query} onChange={(e) => setQuery(e.target.value)}/><button className="icon-button" onClick={() => { setSearchOpen(false); setQuery(''); }}><X size={17}/></button></div>{normalizedQuery && <div className="search-results">{articleResults.map((a) => <Link href={`/article/${a.slug}`} key={`article-${a.id}`} onClick={() => { setSearchOpen(false); setQuery(''); }}><span className="result-category">{a.category}</span><strong>{a.title}</strong><span className="result-arrow">↗</span></Link>)}{resourceResults.map((r, index) => <a href={r.url || '/reading-list'} key={`resource-${r.id ?? `${r.title}-${index}`}`} target={r.url ? '_blank' : undefined} rel={r.url ? 'noreferrer noopener' : undefined} onClick={() => { setSearchOpen(false); setQuery(''); }}><span className="result-category">{r.kind.toUpperCase()} {r.author ? `· ${r.author}` : ''}</span><strong>{r.title}</strong><span className="result-arrow">↗</span></a>)}{articleResults.length === 0 && resourceResults.length === 0 && <p className="empty-small">No matching articles or resources yet.</p>}</div>}</div><button className="search-backdrop" aria-label="Close search" onClick={() => setSearchOpen(false)}/></div>}
+        {searchOpen && <div className="search-overlay"><div className="search-panel"><div className="search-input-wrap"><Search size={19}/><input ref={searchInputRef} autoFocus placeholder="Search articles, books, topics and ideas..." value={query} onChange={(e) => setQuery(e.target.value)}/><button className="icon-button" onClick={() => { setSearchOpen(false); setQuery(''); }}><X size={17}/></button></div>{normalizedQuery && <div className="search-results">{articleResults.map((a) => <Link href={`/article/${a.slug}`} key={`article-${a.id}`} onClick={() => { setSearchOpen(false); setQuery(''); }}><span className="result-category">{a.category}</span><strong>{cleanDisplayText(a.title)}</strong><span className="result-arrow">↗</span></Link>)}{resourceResults.map((r, index) => <a href={r.url || '/reading-list'} key={`resource-${r.id ?? `${r.title}-${index}`}`} target={r.url ? '_blank' : undefined} rel={r.url ? 'noreferrer noopener' : undefined} onClick={() => { setSearchOpen(false); setQuery(''); }}><span className="result-category">{r.kind.toUpperCase()} {r.author ? `· ${r.author}` : ''}</span><strong>{r.title}</strong><span className="result-arrow">↗</span></a>)}{articleResults.length === 0 && resourceResults.length === 0 && <p className="empty-small">No matching articles or resources yet.</p>}</div>}</div><button className="search-backdrop" aria-label="Close search" onClick={() => setSearchOpen(false)}/></div>}
         <div className="page-content">{title && <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1></div></div>}{children}</div>
         <footer className="site-footer"><span>THE INTELLECTUAL ARCHIVE</span><span>Collect ideas. Follow the thread.</span></footer>
       </main>

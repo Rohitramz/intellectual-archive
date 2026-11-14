@@ -1,5 +1,9 @@
 import type { Reference, Resource, SummaryPoint } from './types';
 
+function cleanInline(text: string) {
+  return text.replace(/^\s{0,3}#{1,6}\s*/, '').replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1').replace(/^\*{1,3}|\*{1,3}$/g, '').replace(/^_{1,3}|_{1,3}$/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+}
+
 function slugify(text: string) {
   return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'new-article';
 }
@@ -58,13 +62,35 @@ function parseResourceItem(item: string, kind: Resource['kind']): Resource | nul
   };
 }
 
+
+const CATEGORY_RULES: Array<[string, string[]]> = [
+  ['Evolution & Life', ['evolution', 'biology', 'gene', 'natural selection', 'darwin', 'species', 'animal', 'life']],
+  ['Civilisation & History', ['history', 'civilisation', 'civilization', 'rome', 'roman', 'empire', 'ancient', 'medieval', 'archaeology']],
+  ['Geopolitics & Power', ['geopolitics', 'power', 'nation', 'state', 'international relations', 'politics', 'border', 'war']],
+  ['Human Nature', ['consciousness', 'psychology', 'human nature', 'mind', 'behaviour', 'behavior', 'choice', 'belief', 'cognition']],
+  ['Economics', ['econom', 'market', 'incentive', 'capitalism', 'trade', 'money', 'price', 'oil', 'wealth']],
+  ['Technology & Future', ['technology', 'artificial intelligence', 'computer', 'internet', 'innovation', 'machine learning', 'future']],
+  ['Religion & Belief', ['religion', 'god', 'theology', 'faith', 'mythology', 'ritual', 'spirituality']],
+  ['Science & Cosmos', ['science', 'physics', 'universe', 'cosmos', 'space', 'astronomy', 'quantum', 'cosmology']],
+  ['Geography & Earth', ['geography', 'climate', 'earth', 'geology', 'river', 'mountain', 'continent', 'tectonic', 'environment']],
+  ['Language & Culture', ['language', 'linguistic', 'culture', 'communication', 'writing', 'words']],
+];
+
+export function inferArticleCategory(title: string, subtitle: string, content: string, explicit = '') {
+  const normalExplicit = cleanInline(explicit).replace(/^(uncategorised|uncategorized)$/i, '');
+  if (normalExplicit) return normalExplicit.slice(0, 60);
+  const haystack = `${title} ${subtitle} ${content.slice(0, 5000)}`.toLowerCase();
+  const ranked = CATEGORY_RULES.map(([category, terms]) => ({ category, score: terms.reduce((score, term) => score + (title.toLowerCase().includes(term) ? 100 : haystack.includes(term) ? 1 : 0), 0) })).sort((a, b) => b.score - a.score);
+  return ranked[0]?.score ? ranked[0].category : 'Ideas & Philosophy';
+}
+
 export function parseArticleMarkdown(raw: string) {
   const text = raw.replace(/\r\n/g, '\n').trim();
   const lines = text.split('\n');
   const titleLine = lines.find((line) => /^\s*#\s+/.test(line));
   const title = titleLine
-    ? titleLine.replace(/^\s*#\s+/, '').trim()
-    : (lines.find((line) => line.trim()) ?? 'Untitled article').replace(/^\*\*|\*\*$/g, '').slice(0, 140);
+    ? cleanInline(titleLine.replace(/^\s*#\s+/, '')).slice(0, 140)
+    : cleanInline(lines.find((line) => line.trim()) ?? 'Untitled article').slice(0, 140);
   const firstIndex = titleLine ? lines.indexOf(titleLine) : -1;
 
   let subtitle = '';
@@ -74,11 +100,11 @@ export function parseArticleMarkdown(raw: string) {
       if (!candidate) continue;
       if (/^#{1,6}\s/.test(candidate)) break;
       if (/^\*.*\*$/.test(candidate) || /^>/.test(candidate)) {
-        subtitle = candidate.replace(/^\*|\*$/g, '').replace(/^>\s?/, '').trim();
+        subtitle = cleanInline(candidate.replace(/^>\s?/, ''));
         break;
       }
       if (/^\*\*(Category|Topics):\*\*/i.test(candidate)) continue;
-      if (candidate.length > 20) { subtitle = candidate; break; }
+      if (candidate.length > 20) { subtitle = cleanInline(candidate); break; }
     }
   }
 
